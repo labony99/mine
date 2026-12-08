@@ -1,79 +1,112 @@
 
-// Mobile Navigation
+// ==============================
+// MOBILE NAVIGATION
+// ==============================
+
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", function () {
+if (menuToggle && navLinks) {
 
-    navLinks.classList.toggle("active");
+    menuToggle.addEventListener("click", function () {
 
-    if (navLinks.classList.contains("active")) {
-        menuToggle.innerHTML = "✕";
-    } else {
-        menuToggle.innerHTML = "☰";
-    }
+        navLinks.classList.toggle("active");
 
-});
-
-// Close Menu After Clicking
-const navItems = document.querySelectorAll(".nav-links a");
-
-navItems.forEach(function(item) {
-
-    item.addEventListener("click", function() {
-
-        navLinks.classList.remove("active");
-        menuToggle.innerHTML = "☰";
+        menuToggle.innerHTML =
+            navLinks.classList.contains("active") ? "✕" : "☰";
 
     });
 
+    // Close menu after clicking a link
+
+    const navItems = document.querySelectorAll(".nav-links a");
+
+    navItems.forEach(function (item) {
+
+        item.addEventListener("click", function () {
+
+            navLinks.classList.remove("active");
+            menuToggle.innerHTML = "☰";
+
+        });
+
+    });
+
+}
+
+
+// ==============================
+// AUTOMATIC COPYRIGHT YEAR
+// ==============================
+
+const yearElement = document.getElementById("year");
+
+if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
+}
+
+
+// ==============================
+// EMAILJS INITIALIZATION
+// ==============================
+
+emailjs.init({
+    publicKey: "j7tF-CP8rXvGfQTWf"
 });
 
-// Automatic Copyright Year
-document.getElementById("year").textContent =
-    new Date().getFullYear();
 
-// Contact Form
+// ==============================
+// CONTACT FORM
+// ==============================
+
 const contactForm = document.getElementById("contactForm");
 
-contactForm.addEventListener("submit", function(event) {
+if (contactForm) {
 
-    event.preventDefault();
+    contactForm.addEventListener("submit", function (e) {
 
-    const name = document.getElementById("visitorName").value.trim();
-    const email = document.getElementById("visitorEmail").value.trim();
-    const message = document.getElementById("visitorMessage").value.trim();
+        e.preventDefault();
 
-    const formNote = document.getElementById("formNote");
+        const formNote = document.getElementById("formNote");
+        const sendBtn = document.getElementById("sendBtn");
 
-    if (!name || !email || !message) {
+        formNote.textContent = "Sending message...";
 
-        formNote.innerHTML = "Please fill in all fields.";
-        return;
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending...";
 
-    }
+        emailjs.sendForm(
+            "service_rhc2ygk",
+            "template_e9n7bij",
+            contactForm
+        )
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        .then(function (response) {
 
-    if (!emailPattern.test(email)) {
+            console.log("SUCCESS!", response.status, response.text);
 
-        formNote.innerHTML = "Please enter a valid email.";
-        return;
+            formNote.textContent = "Message sent successfully! Thank you.";
+            
+            contactForm.reset();
 
-    }
+        })
 
-    const subject = encodeURIComponent("Portfolio Message from " + name);
+        .catch(function (error) {
 
-    const body = encodeURIComponent(
-        "Name: " + name +
-        "\nEmail: " + email +
-        "\nMessage: " + message
-    );
+            console.error("EMAILJS ERROR:", error);
 
-    formNote.innerHTML = "Opening your email application...";
+            formNote.textContent =
+                "Message failed! Please try again.";
 
-    window.location.href =
-        "mailto:labonyakter14399@gmail.com?subject=" +
-        subject + "&body=" + body;
+        })
 
-});
+        .finally(function () {
+
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send Message →";
+
+        });
+
+    });
+
+}
